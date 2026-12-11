@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         yearSpan.textContent = new Date().getFullYear();
     }
 
-    // 2. Transparent navbar transitions to frosted glass on scroll
+    // 2. Strengthen the navbar tint on scroll
     const handleNavbarScroll = () => {
         if (window.scrollY > 30) {
             navbar.classList.add("scrolled");
@@ -71,95 +71,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
     window.addEventListener("scroll", highlightActiveLink, { passive: true });
-
-    // 6. Liquid Morphing & Blooming Slime Cursor
-    const slime = document.getElementById("slime-cursor");
-    if (slime && window.matchMedia("(pointer: fine)").matches) {
-        let mouseX = -100, mouseY = -100;
-        let currentX = -100, currentY = -100;
-        let prevX = -100, prevY = -100;
-        let lockedElement = null;
-        let isClicking = false;
-
-        window.addEventListener("mousemove", (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        }, { passive: true });
-
-        window.addEventListener("mousedown", () => {
-            isClicking = true;
-            slime.classList.add("clicking");
-        });
-
-        window.addEventListener("mouseup", () => {
-            isClicking = false;
-            slime.classList.remove("clicking");
-        });
-
-        const morphTargets = document.querySelectorAll("a, button, .badge, .tag-row span, .social-icon-badge");
-        morphTargets.forEach(el => {
-            el.addEventListener("mouseenter", () => {
-                lockedElement = el;
-                slime.classList.add("morphed");
-            });
-
-            el.addEventListener("mouseleave", () => {
-                if (lockedElement === el) {
-                    lockedElement = null;
-                    slime.classList.remove("morphed");
-                }
-            });
-        });
-
-        const animateSlime = () => {
-            if (lockedElement) {
-                const rect = lockedElement.getBoundingClientRect();
-                const computedStyle = window.getComputedStyle(lockedElement);
-                const borderRadius = computedStyle.borderRadius || "16px";
-
-                const targetCenterX = rect.left + rect.width / 2;
-                const targetCenterY = rect.top + rect.height / 2;
-
-                const pullX = targetCenterX + (mouseX - targetCenterX) * 0.15;
-                const pullY = targetCenterY + (mouseY - targetCenterY) * 0.15;
-
-                currentX += (pullX - currentX) * 0.25;
-                currentY += (pullY - currentY) * 0.25;
-
-                const expandedWidth = rect.width * 1.15 + 10;
-                const expandedHeight = rect.height * 1.15 + 10;
-                const pad = isClicking ? -2 : 6;
-
-                slime.style.width = `${expandedWidth + pad}px`;
-                slime.style.height = `${expandedHeight + pad}px`;
-                slime.style.borderRadius = borderRadius;
-                slime.style.transform = `translate3d(${currentX - (expandedWidth + pad) / 2}px, ${currentY - (expandedHeight + pad) / 2}px, 0) scale(${isClicking ? 0.95 : 1})`;
-            } else {
-                currentX += (mouseX - currentX) * 0.22;
-                currentY += (mouseY - currentY) * 0.22;
-
-                const vx = currentX - prevX;
-                const vy = currentY - prevY;
-                const speed = Math.min(Math.hypot(vx, vy), 45);
-                const angle = Math.atan2(vy, vx) * (180 / Math.PI);
-
-                const stretchX = 1 + (speed / 45) * 0.55;
-                const squishY = 1 - (speed / 45) * 0.28;
-                const clickScale = isClicking ? 0.78 : 1;
-
-                const baseSize = 34;
-                slime.style.width = `${baseSize}px`;
-                slime.style.height = `${baseSize}px`;
-                slime.style.borderRadius = "50%";
-
-                slime.style.transform = `translate3d(${currentX - baseSize / 2}px, ${currentY - baseSize / 2}px, 0) rotate(${angle}deg) scale(${stretchX * clickScale}, ${squishY * clickScale})`;
-            }
-
-            prevX = currentX;
-            prevY = currentY;
-            requestAnimationFrame(animateSlime);
-        };
-
-        animateSlime();
-    }
 });
